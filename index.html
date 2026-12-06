@@ -55,6 +55,24 @@
   .gong.hit { animation: hit .7s var(--ease); }
   @keyframes hit { 15% { transform: scale(.93) rotate(-4deg); } 40% { transform: scale(1.04) rotate(2deg); } }
 
+  /* ---------- fun fact slideshow (title screen) ---------- */
+  .ff { position: relative; justify-self: stretch; height: 60vh; display: flex; flex-direction: column; padding: 4vh 2.6vw 3.6vh; border-radius: 2.4vh; background: var(--panel); cursor: pointer; overflow: hidden; }
+  .ff-top { display: flex; align-items: center; justify-content: space-between; }
+  .ff-top .label { color: var(--c); }
+  .ff-top .label b { font-weight: 500; color: var(--muted); margin-left: .8vw; }
+  .ff .gong { width: 8vh; height: 8vh; justify-self: auto; flex: none; }
+  .ff-body { margin-top: auto; transition: opacity .45s var(--ease), transform .45s var(--ease); }
+  .ff-body.out { opacity: 0; transform: translateY(2vh); }
+  .ff-big { white-space: nowrap; font-size: 9vw; font-weight: 800; line-height: .85; letter-spacing: -.05em; }
+  .ff-head { margin-top: 2.4vh; font-size: 2.9vw; font-weight: 800; line-height: 1.05; letter-spacing: -.02em; }
+  .ff-text { margin-top: 1.6vh; font-size: 1.5vw; font-weight: 500; line-height: 1.35; color: var(--muted); }
+  .ff-text b { color: var(--text); font-weight: 700; }
+  .ff-prog { display: flex; gap: .4vw; margin-top: 3.6vh; }
+  .ff-prog i { flex: 1; height: .6vh; border-radius: 1vh; background: var(--line); overflow: hidden; }
+  .ff-prog i.done { background: var(--muted); }
+  .ff-prog i.now::after { content: ""; display: block; height: 100%; width: 100%; background: var(--c); transform-origin: left; animation: ffbar var(--ffdur, 8s) linear forwards; }
+  @keyframes ffbar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
   /* ---------- question ---------- */
   #question { display: grid; grid-template-columns: 31vw 1fr; }
   .side { display: flex; flex-direction: column; padding: 6vh 3vw 5vh 4.5vw; border-right: 1px solid var(--line); }
@@ -301,7 +319,11 @@
     <p class="lede rise d3">You've heard it before — you just didn't know it. Listen to the clip and guess where it's from.</p>
     <div class="rise d4" style="display:flex;gap:1.4vw;align-items:center;flex-wrap:wrap"><button class="start" id="startBtn">Start the quiz <b>SPACE</b></button><button class="start alt" id="roesliBtn">Gamelan meets rock <b>M</b></button></div>
   </div>
-  <div class="gong rise d2" id="titleGong"><i></i><i></i><i></i><i></i></div>
+  <div class="ff rise d2" id="ff" title="Click for the next fact">
+    <div class="ff-top"><span class="label">Did you know?<b id="ffCount">01 / 08</b></span><div class="gong" id="titleGong"><i></i><i></i><i></i><i></i></div></div>
+    <div class="ff-body" id="ffBody"><div class="ff-big" id="ffBig"></div><h2 class="ff-head" id="ffHead"></h2><p class="ff-text" id="ffText"></p></div>
+    <div class="ff-prog" id="ffProg"></div>
+  </div>
   <button class="announce" id="announceBtn"><span class="pill">Live concert</span><b>U-M Gamelan Ensemble · Sun, Dec 6 · 6 PM · McIntosh Theatre</b><span class="go">Details →</span></button>
 </section>
 
@@ -546,6 +568,19 @@ const TRACKS = [
     listen: "<b>Listen for</b> the gamelan answering the rock band, then both locking into one groove." },
   { title: "Sekar Jepun", meta: "Track 1 · album opener", src: "clips/roesli-sekar-jepun.m4a",
     listen: "<b>Listen for</b> the bright bronze riding on top while the band keeps the low end steady." }
+];
+
+// ---------- TITLE SCREEN FUN FACTS (slideshow, changes every FF_SECONDS) ----------
+const FF_SECONDS = 8;
+const FUNFACTS = [
+  { big: "1977", head: "Gamelan is in space.", text: "A Javanese gamelan piece, <b>Puspawarna</b>, is on the Voyager Golden Record — Earth's mixtape for aliens, now in interstellar space." },
+  { big: "75", head: "Ours has a name.", text: "U-M's gamelan is called <b>Kyai Telaga Madu</b>, \"Venerable Lake of Honey.\" It has 75 gongs, drums and other instruments." },
+  { big: "2021", head: "World heritage.", text: "UNESCO added gamelan to its list of the <b>Intangible Cultural Heritage of Humanity</b>." },
+  { big: "5 + 7", head: "Two tunings.", text: "<b>Slendro</b> has 5 notes per octave, <b>pelog</b> has 7. Each set is tuned to itself, so instruments can't be swapped between sets." },
+  { big: "GONG", head: "The gong gets the last word.", text: "The biggest gong, the <b>gong ageng</b>, marks the end of every musical cycle." },
+  { big: "½ + ½", head: "Half a melody each.", text: "In Balinese <b>kotekan</b>, two players each play half of a fast melody. Together, it sounds like one." },
+  { big: "Shoes off", head: "Respect the bronze.", text: "Players sit on the floor barefoot, and <b>stepping over an instrument</b> is considered rude." },
+  { big: "1889", head: "It changed Western music.", text: "<b>Debussy</b> heard Javanese gamelan at the Paris World's Fair. You can hear it in his piano piece \"Pagodes.\"" }
 ];
 
 const answered = new Set();
@@ -891,7 +926,30 @@ document.querySelectorAll(".bar button").forEach(b => b.onclick = () => ACT[b.da
 document.addEventListener("mousemove", e => document.body.classList.toggle("showbar", e.clientY > innerHeight * .9));
 $("startBtn").onclick = start;
 $("playBtn").onclick = togglePlay;
-$("titleGong").onclick = () => hitGong($("titleGong"));
+$("titleGong").onclick = e => { e.stopPropagation(); hitGong($("titleGong")); };
+
+// ---------- fun fact slideshow ----------
+let ffI = 0, ffTimer = null;
+document.body.style.setProperty("--ffdur", FF_SECONDS + "s");
+$("ffProg").innerHTML = "<i></i>".repeat(FUNFACTS.length);
+function ffShow(n, animate = true) {
+  ffI = (n + FUNFACTS.length) % FUNFACTS.length;
+  const f = FUNFACTS[ffI], body = $("ffBody");
+  const paint = () => {
+    $("ffBig").textContent = f.big; $("ffBig").style.color = COLORS[ffI % 4]; $("ffBig").style.fontSize = f.big.length > 6 ? "5.6vw" : "";
+    $("ffHead").textContent = f.head; $("ffText").innerHTML = f.text;
+    $("ffCount").textContent = `${String(ffI + 1).padStart(2, "0")} / ${String(FUNFACTS.length).padStart(2, "0")}`;
+    [...$("ffProg").children].forEach((b, i) => { b.className = i < ffI ? "done" : ""; });
+    const now = $("ffProg").children[ffI]; void now.offsetWidth; now.className = "now";
+    body.classList.remove("out");
+  };
+  if (animate) { body.classList.add("out"); setTimeout(paint, 380); } else paint();
+  clearTimeout(ffTimer);
+  ffTimer = setTimeout(() => { if ($("title").classList.contains("active")) ffShow(ffI + 1); else ffWait(); }, FF_SECONDS * 1000);
+}
+function ffWait() { clearTimeout(ffTimer); ffTimer = setTimeout(() => $("title").classList.contains("active") ? ffShow(ffI + 1) : ffWait(), 1000); }
+$("ff").onclick = () => { tick(); ffShow(ffI + 1); };
+ffShow(0, false);
 $("finaleGong").onclick = () => { hitGong($("finaleGong")); burst($("finaleGong")); };
 
 document.addEventListener("keydown", e => {
