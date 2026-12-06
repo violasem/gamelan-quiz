@@ -56,18 +56,23 @@
   @keyframes hit { 15% { transform: scale(.93) rotate(-4deg); } 40% { transform: scale(1.04) rotate(2deg); } }
 
   /* ---------- fun fact slideshow (title screen) ---------- */
-  .ff { position: relative; justify-self: stretch; height: 60vh; display: flex; flex-direction: column; padding: 4vh 2.6vw 3.6vh; border-radius: 2.4vh; background: var(--panel); cursor: pointer; overflow: hidden; }
-  .ff-top { display: flex; align-items: center; justify-content: space-between; }
-  .ff-top .label { color: var(--c); }
-  .ff-top .label b { font-weight: 500; color: var(--muted); margin-left: .8vw; }
-  .ff .gong { width: 8vh; height: 8vh; justify-self: auto; flex: none; }
+  #title { grid-template-columns: 1fr 1.4fr; gap: 4vw; }
+  #title .big { font-size: 6.6vw; }
+  #title .lede { font-size: 1.55vw; max-width: 32vw; margin: 2.6vh 0 3.6vh; }
+  #title .start { font-size: 1.45vw; padding: 2vh 2vw; }
+  .ff { position: relative; height: 74vh; display: flex; flex-direction: column; padding: 4.4vh 3vw 4vh; border-radius: 3vh; background: var(--panel); cursor: pointer; overflow: hidden; }
+  .ff-top { display: flex; align-items: center; justify-content: space-between; gap: 1vw; }
+  .ff-tag { padding: .9vh 1.1vw; border-radius: 10vh; font-family: var(--mono); font-size: 1.05vw; letter-spacing: .12em; text-transform: uppercase; color: var(--bg); background: var(--c); transition: background .4s; }
+  .ff-count { margin-left: 1vw; font-family: var(--mono); font-size: 1.05vw; letter-spacing: .12em; color: var(--muted); }
+  .ff .gong { width: 9vh; height: 9vh; justify-self: auto; flex: none; }
   .ff-body { margin-top: auto; transition: opacity .45s var(--ease), transform .45s var(--ease); }
   .ff-body.out { opacity: 0; transform: translateY(2vh); }
-  .ff-big { white-space: nowrap; font-size: 9vw; font-weight: 800; line-height: .85; letter-spacing: -.05em; }
-  .ff-head { margin-top: 2.4vh; font-size: 2.9vw; font-weight: 800; line-height: 1.05; letter-spacing: -.02em; }
-  .ff-text { margin-top: 1.6vh; font-size: 1.5vw; font-weight: 500; line-height: 1.35; color: var(--muted); }
+  .ff-big { white-space: nowrap; font-size: 10.5vw; font-weight: 800; line-height: .85; letter-spacing: -.05em; }
+  .ff-head { margin-top: 3vh; font-size: 3.5vw; font-weight: 800; line-height: 1.05; letter-spacing: -.02em; }
+  .ff-text { margin-top: 2vh; font-size: 1.85vw; font-weight: 500; line-height: 1.35; color: var(--muted); }
   .ff-text b { color: var(--text); font-weight: 700; }
-  .ff-prog { display: flex; gap: .4vw; margin-top: 3.6vh; }
+  .ff-text em { font-style: italic; }
+  .ff-prog { display: flex; gap: .35vw; margin-top: 4vh; }
   .ff-prog i { flex: 1; height: .6vh; border-radius: 1vh; background: var(--line); overflow: hidden; }
   .ff-prog i.done { background: var(--muted); }
   .ff-prog i.now::after { content: ""; display: block; height: 100%; width: 100%; background: var(--c); transform-origin: left; animation: ffbar var(--ffdur, 8s) linear forwards; }
@@ -320,7 +325,7 @@
     <div class="rise d4" style="display:flex;gap:1.4vw;align-items:center;flex-wrap:wrap"><button class="start" id="startBtn">Start the quiz <b>SPACE</b></button><button class="start alt" id="roesliBtn">Gamelan meets rock <b>M</b></button></div>
   </div>
   <div class="ff rise d2" id="ff" title="Click for the next fact">
-    <div class="ff-top"><span class="label">Did you know?<b id="ffCount">01 / 08</b></span><div class="gong" id="titleGong"><i></i><i></i><i></i><i></i></div></div>
+    <div class="ff-top"><div><span class="ff-tag" id="ffTag">Gamelan 101</span><span class="ff-count" id="ffCount">01 / 15</span></div><div class="gong" id="titleGong"><i></i><i></i><i></i><i></i></div></div>
     <div class="ff-body" id="ffBody"><div class="ff-big" id="ffBig"></div><h2 class="ff-head" id="ffHead"></h2><p class="ff-text" id="ffText"></p></div>
     <div class="ff-prog" id="ffProg"></div>
   </div>
@@ -573,14 +578,22 @@ const TRACKS = [
 // ---------- TITLE SCREEN FUN FACTS (slideshow, changes every FF_SECONDS) ----------
 const FF_SECONDS = 8;
 const FUNFACTS = [
-  { big: "1977", head: "Gamelan is in space.", text: "A Javanese gamelan piece, <b>Puspawarna</b>, is on the Voyager Golden Record — Earth's mixtape for aliens, now in interstellar space." },
-  { big: "75", head: "Ours has a name.", text: "U-M's gamelan is called <b>Kyai Telaga Madu</b>, \"Venerable Lake of Honey.\" It has 75 gongs, drums and other instruments." },
-  { big: "2021", head: "World heritage.", text: "UNESCO added gamelan to its list of the <b>Intangible Cultural Heritage of Humanity</b>." },
-  { big: "5 + 7", head: "Two tunings.", text: "<b>Slendro</b> has 5 notes per octave, <b>pelog</b> has 7. Each set is tuned to itself, so instruments can't be swapped between sets." },
-  { big: "GONG", head: "The gong gets the last word.", text: "The biggest gong, the <b>gong ageng</b>, marks the end of every musical cycle." },
-  { big: "½ + ½", head: "Half a melody each.", text: "In Balinese <b>kotekan</b>, two players each play half of a fast melody. Together, it sounds like one." },
-  { big: "Shoes off", head: "Respect the bronze.", text: "Players sit on the floor barefoot, and <b>stepping over an instrument</b> is considered rude." },
-  { big: "1889", head: "It changed Western music.", text: "<b>Debussy</b> heard Javanese gamelan at the Paris World's Fair. You can hear it in his piano piece \"Pagodes.\"" }
+  // tag: "Gamelan 101", "Pop culture" or "At U-M"
+  { tag: "Pop culture", big: "1977", head: "Gamelan is in space.", text: "A Javanese gamelan piece, <b>Puspawarna</b>, is on the Voyager Golden Record — Earth's mixtape for aliens, now in interstellar space." },
+  { tag: "Gamelan 101", big: "Bronze", head: "Mostly metal.", text: "Gamelan comes from <b>Java and Bali</b>, Indonesia. Most of its instruments are bronze gongs and metal keys played with mallets." },
+  { tag: "Pop culture", big: "Akira", head: "That bike-chase theme is bamboo.", text: "<em>Akira</em>'s famous \"Kaneda\" theme is built on Balinese <b>jegog</b>: a gamelan of giant bamboo, played at breakneck speed." },
+  { tag: "At U-M", big: "75", head: "Ours has a name.", text: "U-M's gamelan is called <b>Kyai Telaga Madu</b>, \"Venerable Lake of Honey.\" It has 75 gongs, drums and other instruments." },
+  { tag: "Gamelan 101", big: "5 + 7", head: "Two tunings.", text: "<b>Slendro</b> has 5 notes per octave, <b>pelog</b> has 7. Each set is tuned to itself, so instruments can't be swapped between sets." },
+  { tag: "Pop culture", big: "Kena", head: "A video game scored in Bali.", text: "<em>Kena: Bridge of Spirits</em> was scored with <b>Gamelan Çudamani</b> from Bali, and Kena's voice actor grew up in that same gamelan family." },
+  { tag: "Gamelan 101", big: "GONG", head: "The gong gets the last word.", text: "The biggest gong, the <b>gong ageng</b>, marks the end of every musical cycle." },
+  { tag: "Pop culture", big: "Zelda", head: "The Deku Scrubs' theme song.", text: "In <em>Zelda: Echoes of Wisdom</em>, gamelan is the sound of the <b>Faron region</b> and the Deku Scrubs who live there." },
+  { tag: "Gamelan 101", big: "½ + ½", head: "Half a melody each.", text: "In Balinese <b>kotekan</b>, two players each play half of a fast melody. Together, it sounds like one." },
+  { tag: "Pop culture", big: "Mario", head: "Nintendo's jungle sound.", text: "<em>Super Mario Odyssey</em>'s <b>Lost Kingdom</b> uses gamelan. Nintendo often reaches for it in its jungle worlds." },
+  { tag: "Gamelan 101", big: "Shoes off", head: "Respect the bronze.", text: "Players sit on the floor barefoot, and <b>stepping over an instrument</b> is considered rude." },
+  { tag: "Pop culture", big: "1889", head: "It changed Western music.", text: "<b>Debussy</b> heard Javanese gamelan at the Paris World's Fair. You can hear it in his piano piece \"Pagodes.\"" },
+  { tag: "Pop culture", big: "DIY", head: "An American gamelan.", text: "Composer <b>Lou Harrison</b> and his partner William Colvig built their own gamelan from plywood and aircraft aluminum, tuned with an oscilloscope." },
+  { tag: "Gamelan 101", big: "2021", head: "World heritage.", text: "UNESCO added gamelan to its list of the <b>Intangible Cultural Heritage of Humanity</b>." },
+  { tag: "At U-M", big: "Tonight", head: "Hear it live.", text: "The <b>U-M Gamelan Ensemble</b> plays at McIntosh Theatre at 6 PM. Find the Permias booth for games and prizes!" }
 ];
 
 const answered = new Set();
@@ -936,7 +949,8 @@ function ffShow(n, animate = true) {
   ffI = (n + FUNFACTS.length) % FUNFACTS.length;
   const f = FUNFACTS[ffI], body = $("ffBody");
   const paint = () => {
-    $("ffBig").textContent = f.big; $("ffBig").style.color = COLORS[ffI % 4]; $("ffBig").style.fontSize = f.big.length > 6 ? "5.6vw" : "";
+    $("ffBig").textContent = f.big; $("ffBig").style.color = COLORS[ffI % 4]; $("ffBig").style.fontSize = f.big.length > 6 ? "7vw" : "";
+    $("ffTag").textContent = f.tag; $("ffTag").style.background = { "Pop culture": COLORS[3], "At U-M": COLORS[1] }[f.tag] || COLORS[2];
     $("ffHead").textContent = f.head; $("ffText").innerHTML = f.text;
     $("ffCount").textContent = `${String(ffI + 1).padStart(2, "0")} / ${String(FUNFACTS.length).padStart(2, "0")}`;
     [...$("ffProg").children].forEach((b, i) => { b.className = i < ffI ? "done" : ""; });
